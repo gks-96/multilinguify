@@ -1,7 +1,6 @@
 export const GlobalStyles = {
   colors: {
     huskyGold: "#C79900",
-
     lavender: "#c5b4e3",
     huskyPurple: "#32006e",
     error50: "#fcc4e4",
