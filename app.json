@@ -2,6 +2,7 @@
   "expo": {
     "name": "multilinguify",
     "slug": "multilinguify",
+    "description": "An application to practice speaking and writing different languages with real-time feedback.",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -15,16 +16,23 @@
       "**/*"
     ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.gurki96.multilinguify"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
-      }
+      },
+      "package": "com.gurki96.multilinguify"
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "53e745ca-a8f6-4a54-b923-8d4c12d68bee"
+      }
     }
   }
 }

@@ -4,10 +4,10 @@ import axios from "axios";
 const BACKEND_URL = "http://192.168.12.118:8080/api";
 
 export async function validateWrite(encodedImage) {
-  // let success = {
-  //   percentageAccuracy: 0.64,
-  // };
-  // return Promise.resolve(success);
+  let success = {
+    percentageAccuracy: 0.64,
+  };
+  return Promise.resolve(success);
 
   const path = "/punjabi/gcp";
   const url = BACKEND_URL + path;
@@ -19,7 +19,7 @@ export async function validateWrite(encodedImage) {
   });
 
   console.log(response.data, response.status);
-  let success = {
+  success = {
     percentageAccuracy: response.percentageAccuracy,
   };
   console.log(response.percentageAccuracy);
