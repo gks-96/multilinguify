@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   character: {
-    padding: 16,
+    padding: 10,
     backgroundColor: GlobalStyles.colors.huskyGold,
     // borderColor: GlobalStyles.colors.huskyGold,
     borderWidth: 2,

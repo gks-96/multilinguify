@@ -30,7 +30,7 @@ export default CharacterDetailPanel;
 
 const styles = StyleSheet.create({
   container: {
-    margin: 4,
+    marginBottom: 4,
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     // backgroundColor: "purple",
   },
   text: {
-    fontSize: 220,
+    fontSize: 200,
     textAlign: "center",
   },
 });

@@ -4,10 +4,10 @@ import axios from "axios";
 const BACKEND_URL = "http://192.168.12.118:8080/api";
 
 export async function validateWrite(encodedImage) {
-  let success = {
-    percentageAccuracy: 0.64,
-  };
-  return Promise.resolve(success);
+  // let success = {
+  //   percentageAccuracy: 0.64,
+  // };
+  // return Promise.resolve(success);
 
   const path = "/punjabi/gcp";
   const url = BACKEND_URL + path;
@@ -19,13 +19,16 @@ export async function validateWrite(encodedImage) {
   });
 
   console.log(response.data, response.status);
-
-  return response.data;
+  let success = {
+    percentageAccuracy: response.percentageAccuracy,
+  };
+  console.log(response.percentageAccuracy);
+  // return response.data;
 
   if (response.status === 200) {
-    return {
-      data: response.data,
-    };
+    // return {
+    //   data: response.data,
+    // };
   } else {
     throw new Error(response.error);
   }
@@ -33,11 +36,11 @@ export async function validateWrite(encodedImage) {
   // console.log(response.data, response.status);
   // return response;
 
-  // return new Promise((resolve) => {
-  //   setTimeout(() => {
-  //     resolve("success");
-  //   }, 2000);r
-  // });
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve(success);
+    }, 2000);
+  });
 }
 
 export async function validateAudio(encodedAudio, language) {
