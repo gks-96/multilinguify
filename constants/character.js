@@ -82,4 +82,52 @@ export const languageMetaData = {
       { name: "ੜ" },
     ],
   },
+  hindi: {
+    numColumns: 5,
+    characters: [
+      { name: "क" },
+      { name: "ख" },
+      { name: "ग" },
+      { name: "घ" },
+      { name: "ङ" },
+
+      { name: "च" },
+      { name: "छ" },
+      { name: "ज" },
+      { name: "झ" },
+      { name: "ञ" },
+
+      { name: "ट" },
+      { name: "ठ" },
+      { name: "ड" },
+      { name: "ढ" },
+      { name: "ण" },
+
+      { name: "त" },
+      { name: "थ" },
+      { name: "द" },
+      { name: "ध" },
+      { name: "न" },
+
+      { name: "प" },
+      { name: "फ" },
+      { name: "ब" },
+      { name: "भ" },
+      { name: "म" },
+
+      { name: "य" },
+      { name: "र" },
+      { name: "ल" },
+      { name: "व" },
+      { name: "श" },
+
+      { name: "ष" },
+      { name: "स" },
+      { name: "ह" },
+      { name: "क्ष" },
+      { name: "त्र" },
+
+      { name: "ज्ञ" },
+    ],
+  },
 };

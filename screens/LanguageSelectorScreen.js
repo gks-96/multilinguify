@@ -66,6 +66,20 @@ function LanguageSelector() {
             Punjabi
           </Button>
         </View>
+        <View style={styles.buttonContainer}>
+          <Button
+            onPress={() => languageSelectHandler(SUPPORTEDLANGUAGES.HINDI)}
+            style={styles.button}
+            buttonStyle={
+              selectedCourse === SUPPORTEDLANGUAGES.HINDI
+                ? styles.buttonSelected
+                : null
+            }
+            textStyle={styles.text}
+          >
+            Hindi
+          </Button>
+        </View>
       </Card>
 
       {showMethodology && (

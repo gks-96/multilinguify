@@ -4,6 +4,7 @@ import { languageMetaData } from "../constants/character";
 export const SUPPORTEDLANGUAGES = {
   ENGLISH: "english",
   PUNJABI: "punjabi",
+  HINDI: "hindi",
 };
 
 export const SUPPORTEDMETHODLOGIES = {
