@@ -23,7 +23,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   characterStyle: {
-    padding: 10,
+    paddingTop: 8,
+    paddingBottom: 8,
+    paddingLeft: 5,
+    paddingRight: 5,
+
     backgroundColor: GlobalStyles.colors.huskyGold,
     // borderColor: GlobalStyles.colors.huskyGold,
     borderWidth: 2,
@@ -34,7 +38,7 @@ const styles = StyleSheet.create({
     color: GlobalStyles.colors.huskyGold,
     color: GlobalStyles.colors.huskyPurple,
     fontWeight: "bold",
-    fontSize: 18,
+    fontSize: 20,
     textAlign: "center",
   },
 });
