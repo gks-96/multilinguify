@@ -63,7 +63,7 @@ function LanguageContextProvider({ children }) {
         ...currentState,
         selectedCharacter: {
           index: index,
-          char: nextChar.name,
+          char: nextChar.character,
         },
       };
     });
@@ -80,7 +80,7 @@ function LanguageContextProvider({ children }) {
         ...currentState,
         selectedCharacter: {
           index: index,
-          char: prevChar.name,
+          char: prevChar.character,
         },
       };
     });
