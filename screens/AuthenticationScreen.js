@@ -25,7 +25,7 @@ function Authentication() {
 
   return (
     <View style={styles.authScreen}>
-      <Card title="Welcome">
+      <Card title="Welcome to Multilinguify">
         <AuthenticationForm onSubmit={submitHandler} onCancel={cancelHandler} />
       </Card>
     </View>
