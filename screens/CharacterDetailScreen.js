@@ -13,7 +13,7 @@ import Banner from "../components/ui/Banner";
 import CharacterAudio from "../components/characterdetails/CharacterAudio";
 
 function CharacterDetailScreen() {
-  const [isSubmitting, setIsSumitting] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSubmissionResponse, setShowSubmissionResponse] = useState(false);
   const [submissionResponse, setSubmissionResponse] = useState("");
   const ref = useRef();
@@ -36,7 +36,7 @@ function CharacterDetailScreen() {
   }
 
   async function submitHandler(encodedImage) {
-    setIsSumitting(true);
+    setIsSubmitting(true);
 
     try {
       const response = await validateWrite(encodedImage);
@@ -47,7 +47,7 @@ function CharacterDetailScreen() {
       setSubmissionResponse(response);
     }
 
-    setIsSumitting(false);
+    setIsSubmitting(false);
     setShowSubmissionResponse(true);
     setTimer();
   }
@@ -59,7 +59,7 @@ function CharacterDetailScreen() {
   }
 
   async function audioSubmitHandler(encodedAudio) {
-    setIsSumitting(true);
+    setIsSubmitting(true);
 
     try {
       const response = await validateAudio(
@@ -72,7 +72,7 @@ function CharacterDetailScreen() {
       setSubmissionResponse(response);
     }
 
-    setIsSumitting(false);
+    setIsSubmitting(false);
     setShowSubmissionResponse(true);
     setTimer();
   }
