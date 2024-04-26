@@ -43,7 +43,7 @@ function LanguageContextProvider({ children }) {
 
   function updateSelectedChar(char) {
     console.log(char);
-    const name = courseDetails.metaData.characters[char.index].name;
+    const name = courseDetails.metaData.characters[char.index].character;
     setCourseDetails((currentState) => {
       return {
         ...currentState,

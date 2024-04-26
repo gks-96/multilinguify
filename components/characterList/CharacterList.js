@@ -11,7 +11,7 @@ function CharacterList({ characters, numColumns, onPress }) {
       )}
       numColumns={numColumns}
       keyExtractor={(item) => {
-        return item.name;
+        return item.character;
       }}
     />
   );

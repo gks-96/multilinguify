@@ -2,13 +2,13 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { GlobalStyles } from "../../constants/colors";
 
 function Character({ itemData, onPress }) {
-  const { name } = itemData.item;
+  const { character } = itemData.item;
   // console.log(itemData);
   return (
     <View style={styles.outerContainer}>
       <Pressable onPress={onPress}>
-        <View style={styles.character}>
-          <Text style={styles.text}>{name}</Text>
+        <View style={styles.characterStyle}>
+          <Text style={styles.text}>{character}</Text>
         </View>
       </Pressable>
     </View>
@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
     margin: 12,
     flex: 1,
   },
-  character: {
+  characterStyle: {
     padding: 10,
     backgroundColor: GlobalStyles.colors.huskyGold,
     // borderColor: GlobalStyles.colors.huskyGold,
