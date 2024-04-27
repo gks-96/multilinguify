@@ -4,6 +4,11 @@ import Card from "../components/ui/Card";
 import { AuthContext } from "../store/auth-context";
 import { useContext, useEffect } from "react";
 import { useNavigation } from "@react-navigation/native";
+import { MaterialIcons } from "@expo/vector-icons";
+import IconButton from "../components/ui/IconButton";
+
+import { GlobalStyles } from "../constants/colors";
+import { center } from "@shopify/react-native-skia";
 
 function Authentication() {
   const authCtx = useContext(AuthContext);
@@ -25,9 +30,16 @@ function Authentication() {
 
   return (
     <View style={styles.authScreen}>
-      <Card title="Welcome to Multilinguify">
+      <Card title="Welcome to SelfLove App">
         <AuthenticationForm onSubmit={submitHandler} onCancel={cancelHandler} />
       </Card>
+
+      <MaterialIcons
+        style={{ alignSelf: "center" }}
+        name="self-improvement"
+        size={200}
+        color={GlobalStyles.colors.huskyGold}
+      />
     </View>
   );
 }
