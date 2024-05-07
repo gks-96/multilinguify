@@ -1,82 +1,54 @@
 import axios from "axios";
 
 // const BACKEND_URL = "https://react-native-b087d-default-rtdb.firebaseio.com";
-const BACKEND_URL = "http://192.168.12.118:8080/api";
-
-export async function validateWrite(encodedImage) {
-  let success = {
-    percentageAccuracy: 0.64,
-  };
-  return Promise.resolve(success);
-
-  const path = "/punjabi/gcp";
+// const BACKEND_URL = "ht/tp://192.168.12.118:8080/multilinguify/lang/";
+const BACKEND_URL = "http://192.168.12.118:8080/multilinguify/lang/";
+//  TODO: change the backend url to multilinguify/lang/{lang}/validate/
+//
+export async function validateWrite(encodedImage, selectedLang) {
+  const path = `${selectedLang}/validate/write`;
   const url = BACKEND_URL + path;
 
-  // console.log(encodedImage);
+  console.log(url);
 
-  let response = await axios.post(url, {
-    drawnImage: encodedImage,
-  });
+  try {
+    let response = await axios.post(url, {
+      drawnImage: encodedImage,
+    });
 
-  console.log(response.data, response.status);
-  success = {
-    percentageAccuracy: response.percentageAccuracy,
-  };
-  console.log(response.percentageAccuracy);
-  // return response.data;
-
-  if (response.status === 200) {
-    // return {
-    //   data: response.data,
-    // };
-  } else {
-    throw new Error(response.error);
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      throw new Error(response.data.error);
+    }
+  } catch (e) {
+    return { error: e.message || "Error in fetching response" };
   }
-  // console.log("response ", response);
-  // console.log(response.data, response.status);
-  // return response;
-
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve(success);
-    }, 2000);
-  });
 }
 
-export async function validateAudio(encodedAudio, language) {
-  let success = {
-    percentageAccuracy: 0.64,
-  };
-  return Promise.resolve(success);
+export async function validateAudio(encodedAudio, selectedLang) {
+  // let success = {
+  //   percentageAccuracy: 0.64,
+  // };
+  // return Promise.resolve(success);
 
-  const path = "/api/punjabi/sound/verify/gcp";
+  // const path = "/api/punjabi/sound/verify/gcp"; // speak
+  const path = `${selectedLang}/validate/audio`;
   const url = BACKEND_URL + path;
-
+  console.log(url);
   // console.log(encodedImage);
+  try {
+    let response = await axios.post(url, {
+      encodedAudio: encodedAudio,
+    });
 
-  let response = await axios.post(url, {
-    encodedAudio: encodedAudio,
-    language,
-  });
-
-  console.log(response.data, response.status);
-
-  return response.data;
-
-  if (response.status === 200) {
-    return {
-      data: response.data,
-    };
-  } else {
-    throw new Error(response.error);
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      throw new Error(response.data.error);
+    }
+  } catch (e) {
+    console.log(e);
+    return { error: e.message || "Error in fetching response" };
   }
-  // console.log("response ", response);
-  // console.log(response.data, response.status);
-  // return response;
-
-  // return new Promise((resolve) => {
-  //   setTimeout(() => {
-  //     resolve("success");
-  //   }, 2000);r
-  // });
 }

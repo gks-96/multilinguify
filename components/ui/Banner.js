@@ -18,7 +18,14 @@ function Banner({ bannerResponse }) {
         setIcon("alert-circle");
       } else {
         const accuracy = (bannerResponse.percentageAccuracy * 100).toFixed(2);
-        if (accuracy < 60) {
+        console.log(
+          "banner",
+          bannerResponse,
+          bannerResponse.percentageAccuracy,
+          bannerResponse.percentageAccuracy * 100,
+          accuracy
+        );
+        if (accuracy < 50) {
           message = "Try Again ! Your Accuracy is very less !";
           setMessage(message);
           setIcon("alert-circle");

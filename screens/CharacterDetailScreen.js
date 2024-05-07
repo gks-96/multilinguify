@@ -39,8 +39,11 @@ function CharacterDetailScreen() {
     setIsSubmitting(true);
 
     try {
-      const response = await validateWrite(encodedImage);
-      // console.log("response :", response);
+      const response = await validateWrite(
+        encodedImage,
+        languageCtx.courseDetails.course
+      );
+      console.log("response :", response);
       setSubmissionResponse(response);
     } catch {
       console.log(error);
@@ -66,9 +69,10 @@ function CharacterDetailScreen() {
         encodedAudio,
         languageCtx.courseDetails.course
       );
+      console.log("reosibse", response);
       setSubmissionResponse(response);
     } catch {
-      console.log(error);
+      console.log("eror", error);
       setSubmissionResponse(response);
     }
 
