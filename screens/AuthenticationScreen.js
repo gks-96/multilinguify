@@ -18,7 +18,7 @@ function Authentication() {
   }
 
   useEffect(() => {
-    // console.log("--", authCtx.authState);
+    console.log("--", authCtx.authState);
     if (authCtx.authState.isAuthenticated)
       navigation.navigate("languageSelector");
   }, [authCtx]);

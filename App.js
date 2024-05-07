@@ -12,7 +12,7 @@ import LanguageSelector from "./screens/LanguageSelectorScreen";
 import LanguageContextProvider from "./store/language-context";
 import CharacterListScreen from "./screens/CharacterListScreen";
 import CharacterDetailScreen from "./screens/CharacterDetailScreen";
-// import { GlobalStyles } from "./constants/colors";
+import IconButton from "./components/ui/IconButton";
 
 const Stack = createStackNavigator();
 
@@ -39,15 +39,43 @@ export default function App() {
                   title: "Choose Your Language",
                   headerLeftLabelVisible: false,
                   headerLeft: null,
+                  // headerRight: () => (
+                  //   <IconButton
+                  //     icon={"exit-outline"}
+                  //     size={24}
+                  //     onPress={() => alert("This is a button!")}
+                  //     color="#fff"
+                  //   />
+                  // ),
                 }}
               />
               <Stack.Screen
                 name="characterList"
                 component={CharacterListScreen}
+                // options={{
+                //   headerRight: () => (
+                //     <IconButton
+                //       icon={"exit-outline"}
+                //       size={24}
+                //       onPress={() => alert("This is a button!")}
+                //       color="#fff"
+                //     />
+                //   ),
+                // }}
               />
               <Stack.Screen
                 name="CharacterDetail"
                 component={CharacterDetailScreen}
+                // options={{
+                //   headerRight: () => (
+                //     <IconButton
+                //       icon={"exit-outline"}
+                //       size={24}
+                //       onPress={() => alert("This is a button!")}
+                //       color="#fff"
+                //     />
+                //   ),
+                // }}
               />
             </Stack.Navigator>
           </NavigationContainer>

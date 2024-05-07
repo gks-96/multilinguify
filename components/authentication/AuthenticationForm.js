@@ -8,6 +8,7 @@ function AuthenticationForm({ onSubmit, onCancel }) {
     userName: "",
     password: "",
   });
+  const [showError, setShowError] = useState(false);
 
   function inputChangeHandler(inputIdentifier, enteredValue) {
     setInputValues((curInputValues) => {
@@ -16,9 +17,17 @@ function AuthenticationForm({ onSubmit, onCancel }) {
         [inputIdentifier]: enteredValue,
       };
     });
+    setShowError(false);
   }
 
   function submitHandler() {
+    if (
+      inputValues.userName.trim().length == 0 ||
+      inputValues.password.trim().length == 0
+    ) {
+      setShowError(true);
+      return;
+    }
     const userDetails = {
       userName: inputValues.userName,
       password: inputValues.password,
@@ -33,7 +42,8 @@ function AuthenticationForm({ onSubmit, onCancel }) {
         password: "",
       };
     });
-    onCancel();
+    setShowError(false);
+    // onCancel();
   }
 
   return (
@@ -54,6 +64,11 @@ function AuthenticationForm({ onSubmit, onCancel }) {
             value: inputValues.password,
           }}
         />
+        {showError && (
+          <Text style={styles.errorTxt}>
+            UserName or Password can't be Empty !
+          </Text>
+        )}
       </View>
 
       <View style={styles.buttonContainer}>
@@ -91,5 +106,8 @@ const styles = StyleSheet.create({
   button: {
     minWidth: 120,
     marginHorizontal: 12,
+  },
+  errorTxt: {
+    color: "red",
   },
 });
