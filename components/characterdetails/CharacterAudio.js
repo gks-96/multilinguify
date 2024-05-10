@@ -40,6 +40,7 @@ const CharacterAudio = ({ onSubmit }) => {
         },
         ios: {
           ...Audio.RecordingOptionsPresets.HIGH_QUALITY.ios,
+          // sampleRate: 16000,
           extension: ".wav",
           outputFormat: IOSOutputFormat.LINEARPCM,
         },
@@ -101,7 +102,9 @@ const CharacterAudio = ({ onSubmit }) => {
       });
 
       const audioBase64 = await blobToBase64(blob);
+      // console.log(splittedAudio);
       const splittedAudio = audioBase64.split(";")[1].split(",")[1];
+      // console.log(splittedAudio);
       onSubmit(splittedAudio);
       //   console.log("request ", blob);
 

@@ -72,7 +72,7 @@ function CharacterDetailScreen() {
       console.log("reosibse", response);
       setSubmissionResponse(response);
     } catch {
-      console.log("eror", error);
+      console.log("eror");
       setSubmissionResponse(response);
     }
 

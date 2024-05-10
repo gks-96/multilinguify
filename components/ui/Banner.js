@@ -44,13 +44,13 @@ function Banner({ bannerResponse }) {
       <Card
         cardStyle={[
           styles.cardStyle,
-          accuracy < 60 ? styles.cardRed : styles.cardGreen,
+          accuracy < 50 ? styles.cardRed : styles.cardGreen,
         ]}
       >
         <View style={styles.iconContainer}>
           <IconButton
             size={22}
-            color={accuracy < 60 ? "red" : "green"}
+            color={accuracy < 50 ? "red" : "green"}
             icon={icon}
           />
           <Text style={styles.iconContainerText}>{message}</Text>

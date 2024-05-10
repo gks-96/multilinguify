@@ -1,10 +1,10 @@
 import axios from "axios";
 
 // const BACKEND_URL = "https://react-native-b087d-default-rtdb.firebaseio.com";
-// const BACKEND_URL = "ht/tp://192.168.12.118:8080/multilinguify/lang/";
+// const BACKEND_URL = "http://10.18.203.125:8080/multilinguify/lang/";
 const BACKEND_URL = "http://192.168.12.118:8080/multilinguify/lang/";
 //  TODO: change the backend url to multilinguify/lang/{lang}/validate/
-//
+//192.168.12.118
 export async function validateWrite(encodedImage, selectedLang) {
   const path = `${selectedLang}/validate/write`;
   const url = BACKEND_URL + path;
@@ -22,6 +22,7 @@ export async function validateWrite(encodedImage, selectedLang) {
       throw new Error(response.data.error);
     }
   } catch (e) {
+    e.message = "low accuracy , please try again";
     return { error: e.message || "Error in fetching response" };
   }
 }
@@ -34,6 +35,7 @@ export async function validateAudio(encodedAudio, selectedLang) {
 
   // const path = "/api/punjabi/sound/verify/gcp"; // speak
   const path = `${selectedLang}/validate/audio`;
+  console.log("selectedLang", selectedLang);
   const url = BACKEND_URL + path;
   console.log(url);
   // console.log(encodedImage);
@@ -48,7 +50,7 @@ export async function validateAudio(encodedAudio, selectedLang) {
       throw new Error(response.data.error);
     }
   } catch (e) {
-    console.log(e);
+    console.log(e.message);
     return { error: e.message || "Error in fetching response" };
   }
 }
