@@ -7,6 +7,8 @@ node_modules/
 .expo/
 dist/
 web-build/
+web/dist/
+public/canvaskit.wasm
 
 # Native
 *.orig.*
