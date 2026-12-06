@@ -40,9 +40,11 @@ function CharacterDetailScreen() {
     setIsSubmitting(true);
 
     try {
+      const selected = languageCtx.courseDetails.selectedCharacter;
       const response = await validateWrite(
         encodedImage,
-        languageCtx.courseDetails.course
+        languageCtx.courseDetails.course,
+        { expectedCharacter: selected?.char }
       );
       console.log("response :", response);
       setSubmissionResponse(response);

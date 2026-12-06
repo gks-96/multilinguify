@@ -5,7 +5,7 @@ const BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL;
 if (!BACKEND_URL) {
   throw new Error("Set EXPO_PUBLIC_BACKEND_URL in .env.local");
 }
-export async function validateWrite(encodedImage, selectedLang) {
+export async function validateWrite(encodedImage, selectedLang, details = {}) {
   const path = `${selectedLang}/validate/write`;
   const url = BACKEND_URL + path;
 
@@ -14,6 +14,7 @@ export async function validateWrite(encodedImage, selectedLang) {
   try {
     let response = await axios.post(url, {
       drawnImage: encodedImage,
+      expectedCharacter: details.expectedCharacter,
     });
 
     if (response.status === 200) {
