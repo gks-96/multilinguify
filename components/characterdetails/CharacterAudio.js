@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { StyleSheet, Text } from "react-native";
+import { Platform, StyleSheet, Text } from "react-native";
 import {
   AudioModule,
   IOSOutputFormat,
@@ -15,18 +15,20 @@ import { GlobalStyles } from "../../constants/colors";
 import Card from "../ui/Card";
 import IconButton from "../ui/IconButton";
 
-const recordingOptions = {
+const PCM_WAV = {
   ...RecordingPresets.HIGH_QUALITY,
   extension: ".wav",
-  android: {
-    extension: ".wav",
-    outputFormat: "default",
-    audioEncoder: "default",
-  },
+  sampleRate: 44100,
+  numberOfChannels: 2,
+  bitRate: 1411200,
   ios: {
     ...RecordingPresets.HIGH_QUALITY.ios,
     extension: ".wav",
     outputFormat: IOSOutputFormat.LINEARPCM,
+    sampleRate: 44100,
+    linearPCMBitDepth: 16,
+    linearPCMIsBigEndian: false,
+    linearPCMIsFloat: false,
   },
   web: {
     mimeType: "audio/wav",
@@ -34,7 +36,38 @@ const recordingOptions = {
   },
 };
 
-const CharacterAudio = ({ onSubmit }) => {
+// Android MediaRecorder has no 16-bit PCM WAV. AMR-WB is mono 16 kHz audio
+// that Cloud Speech-to-Text accepts as AMR_WB.
+const AMR_WB = {
+  ...RecordingPresets.HIGH_QUALITY,
+  extension: ".awb",
+  sampleRate: 16000,
+  numberOfChannels: 1,
+  bitRate: 23850,
+  android: {
+    extension: ".awb",
+    outputFormat: "amrwb",
+    audioEncoder: "amr_wb",
+    sampleRate: 16000,
+  },
+};
+
+const recordingOptions = Platform.OS === "android" ? AMR_WB : PCM_WAV;
+
+const speechAudioFormat =
+  Platform.OS === "android"
+    ? {
+        audioEncoding: "AMR_WB",
+        sampleRateHertz: 16000,
+        audioChannelCount: 1,
+      }
+    : {
+        audioEncoding: "LINEAR16",
+        sampleRateHertz: 44100,
+        audioChannelCount: 2,
+      };
+
+const CharacterAudio = ({ onSubmit, say }) => {
   const audioRecorder = useAudioRecorder(recordingOptions);
   const recorderState = useAudioRecorderState(audioRecorder);
   const [uri, setURI] = useState("");
@@ -87,7 +120,10 @@ const CharacterAudio = ({ onSubmit }) => {
 
     try {
       const audioBase64 = await new File(recordingUri).base64();
-      onSubmit(audioBase64);
+      onSubmit({
+        encodedAudio: audioBase64,
+        ...speechAudioFormat,
+      });
     } catch (e) {
       console.log(e);
     }
@@ -95,6 +131,7 @@ const CharacterAudio = ({ onSubmit }) => {
 
   return (
     <SafeAreaView style={styles.container}>
+      {say ? <Text style={styles.say}>Say {say}</Text> : null}
       {recorderState.isRecording ? (
         <Text style={styles.message}> Recording your sound !</Text>
       ) : null}
@@ -141,6 +178,12 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     flex: 1,
     justifyContent: "flex-end",
+  },
+  say: {
+    fontSize: 28,
+    fontWeight: "bold",
+    textAlign: "center",
+    marginBottom: 8,
   },
   message: {
     fontSize: 18,

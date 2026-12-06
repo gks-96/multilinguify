@@ -27,7 +27,7 @@ export async function validateWrite(encodedImage, selectedLang) {
   }
 }
 
-export async function validateAudio(encodedAudio, selectedLang) {
+export async function validateAudio(encodedAudio, selectedLang, details = {}) {
   const path = `${selectedLang}/validate/audio`;
   console.log("selectedLang", selectedLang);
   const url = BACKEND_URL + path;
@@ -35,6 +35,11 @@ export async function validateAudio(encodedAudio, selectedLang) {
   try {
     let response = await axios.post(url, {
       encodedAudio: encodedAudio,
+      expectedCharacter: details.expectedCharacter,
+      spokenForms: details.spokenForms,
+      audioEncoding: details.audioEncoding,
+      sampleRateHertz: details.sampleRateHertz,
+      audioChannelCount: details.audioChannelCount,
     });
 
     if (response.status === 200) {
@@ -44,6 +49,7 @@ export async function validateAudio(encodedAudio, selectedLang) {
     }
   } catch (e) {
     console.log(e.message);
-    return { error: e.message || "Error in fetching response" };
+    const serverError = e.response?.data?.error;
+    return { error: serverError || e.message || "Error in fetching response" };
   }
 }

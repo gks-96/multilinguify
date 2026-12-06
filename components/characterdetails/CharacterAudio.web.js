@@ -7,7 +7,13 @@ import Card from "../ui/Card";
 import IconButton from "../ui/IconButton";
 import { createWebWavRecorder } from "../../util/webWavRecorder";
 
-const CharacterAudio = ({ onSubmit }) => {
+const WEB_SPEECH_AUDIO = {
+  audioEncoding: "LINEAR16",
+  sampleRateHertz: 44100,
+  audioChannelCount: 2,
+};
+
+const CharacterAudio = ({ onSubmit, say }) => {
   const recorderRef = useRef(null);
   if (recorderRef.current == null) {
     recorderRef.current = createWebWavRecorder();
@@ -47,11 +53,15 @@ const CharacterAudio = ({ onSubmit }) => {
       return;
     }
 
-    onSubmit(clip);
+    onSubmit({
+      encodedAudio: clip,
+      ...WEB_SPEECH_AUDIO,
+    });
   }
 
   return (
     <SafeAreaView style={styles.container}>
+      {say ? <Text style={styles.say}>Say {say}</Text> : null}
       {recording ? (
         <Text style={styles.message}> Recording your sound !</Text>
       ) : null}
@@ -98,6 +108,12 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     flex: 1,
     justifyContent: "flex-end",
+  },
+  say: {
+    fontSize: 28,
+    fontWeight: "bold",
+    textAlign: "center",
+    marginBottom: 8,
   },
   message: {
     fontSize: 18,
