@@ -1,10 +1,10 @@
 import axios from "axios";
 
-// const BACKEND_URL = "https://react-native-b087d-default-rtdb.firebaseio.com";
-// const BACKEND_URL = "http://10.18.203.125:8080/multilinguify/lang/";
-const BACKEND_URL = "http://192.168.12.118:8080/multilinguify/lang/";
-//  TODO: change the backend url to multilinguify/lang/{lang}/validate/
-//192.168.12.118
+const BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL;
+
+if (!BACKEND_URL) {
+  throw new Error("Set EXPO_PUBLIC_BACKEND_URL in .env.local");
+}
 export async function validateWrite(encodedImage, selectedLang) {
   const path = `${selectedLang}/validate/write`;
   const url = BACKEND_URL + path;
@@ -28,17 +28,10 @@ export async function validateWrite(encodedImage, selectedLang) {
 }
 
 export async function validateAudio(encodedAudio, selectedLang) {
-  // let success = {
-  //   percentageAccuracy: 0.64,
-  // };
-  // return Promise.resolve(success);
-
-  // const path = "/api/punjabi/sound/verify/gcp"; // speak
   const path = `${selectedLang}/validate/audio`;
   console.log("selectedLang", selectedLang);
   const url = BACKEND_URL + path;
   console.log(url);
-  // console.log(encodedImage);
   try {
     let response = await axios.post(url, {
       encodedAudio: encodedAudio,
