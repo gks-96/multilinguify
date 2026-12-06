@@ -107,7 +107,6 @@ function LanguageSelector() {
                   ? styles.buttonSelected
                   : null
               }
-              r
               textStyle={styles.text}
             >
               Audio

@@ -1,118 +1,93 @@
-import { Button, StyleSheet, Text, View } from "react-native";
-import { Audio } from "expo-av";
-import {
-  AndroidAudioEncoder,
-  AndroidOutputFormat,
-  IOSAudioQuality,
-  IOSOutputFormat,
-  Recording,
-} from "expo-av/build/Audio";
 import { useState } from "react";
-import axios from "axios";
-import IconButton from "../ui/IconButton";
-import Card from "../ui/Card";
-import { GlobalStyles } from "../../constants/colors";
+import { StyleSheet, Text } from "react-native";
+import {
+  AudioModule,
+  IOSOutputFormat,
+  RecordingPresets,
+  setAudioModeAsync,
+  useAudioRecorder,
+  useAudioRecorderState,
+} from "expo-audio";
+import { File } from "expo-file-system";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { GlobalStyles } from "../../constants/colors";
+import Card from "../ui/Card";
+import IconButton from "../ui/IconButton";
+
+const recordingOptions = {
+  ...RecordingPresets.HIGH_QUALITY,
+  extension: ".wav",
+  android: {
+    extension: ".wav",
+    outputFormat: "default",
+    audioEncoder: "default",
+  },
+  ios: {
+    ...RecordingPresets.HIGH_QUALITY.ios,
+    extension: ".wav",
+    outputFormat: IOSOutputFormat.LINEARPCM,
+  },
+  web: {
+    mimeType: "audio/wav",
+    bitsPerSecond: 128000,
+  },
+};
+
 const CharacterAudio = ({ onSubmit }) => {
-  const [recording, setRecording] = useState(null);
+  const audioRecorder = useAudioRecorder(recordingOptions);
+  const recorderState = useAudioRecorderState(audioRecorder);
   const [uri, setURI] = useState("");
-  const [uploadError, setUploadError] = useState("");
+  const [uploadError, setUploadError] = useState(false);
 
   async function startRecording() {
     try {
-      console.log("Requesting permissions..");
       setUploadError(false);
-      await Audio.requestPermissionsAsync();
-      await Audio.setAudioModeAsync({
-        allowsRecordingIOS: true,
-        playsInSilentModeIOS: true,
-      });
+      const permission = await AudioModule.requestRecordingPermissionsAsync();
+      if (!permission.granted) {
+        console.error("Microphone permission was not granted");
+        return;
+      }
 
-      console.log("Starting recording..");
-      const { recording } = await Audio.Recording.createAsync({
-        isMeteringEnabled: true,
-        android: {
-          ...Audio.RecordingOptionsPresets.HIGH_QUALITY.android,
-          extension: ".wav",
-          outputFormat: AndroidOutputFormat.DEFAULT,
-          audioEncoder: AndroidAudioEncoder.DEFAULT,
-        },
-        ios: {
-          ...Audio.RecordingOptionsPresets.HIGH_QUALITY.ios,
-          // sampleRate: 16000,
-          extension: ".wav",
-          outputFormat: IOSOutputFormat.LINEARPCM,
-        },
-        web: {
-          mimeType: "audio/wav",
-          bitsPerSecond: 128000,
-        },
+      await setAudioModeAsync({
+        allowsRecording: true,
+        playsInSilentMode: true,
       });
-      setRecording(recording);
-      console.log("Recording started");
+      await audioRecorder.prepareToRecordAsync();
+      audioRecorder.record();
     } catch (err) {
       console.error("Failed to start recording", err);
     }
   }
 
   async function stopRecording() {
-    console.log("Stopping recording..");
-    setUploadError(false);
-    setRecording(undefined);
-    await recording?.stopAndUnloadAsync();
-    await Audio.setAudioModeAsync({
-      allowsRecordingIOS: false,
-    });
-    const uri = recording?.getURI();
-    setURI(uri);
-    console.log("Recording stopped and stored at", uri);
+    try {
+      setUploadError(false);
+      await audioRecorder.stop();
+      await setAudioModeAsync({
+        allowsRecording: false,
+      });
+      setURI(audioRecorder.uri ?? "");
+    } catch (err) {
+      console.error("Failed to stop recording", err);
+    }
   }
 
-  const blobToBase64 = (blob) => {
-    const reader = new FileReader();
-    reader.readAsDataURL(blob);
-    return new Promise((resolve) => {
-      reader.onloadend = () => {
-        resolve(reader.result);
-      };
-    });
-  };
-
   async function upload() {
-    console.log("in upload");
-    if (recording) {
-      console.log("cant send");
+    if (recorderState.isRecording) {
+      setUploadError(true);
+      return;
+    }
+
+    const recordingUri = audioRecorder.uri || uri;
+    if (!recordingUri) {
       setUploadError(true);
       return;
     }
 
     try {
-      const blob = await new Promise((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        xhr.onload = function () {
-          resolve(xhr.response);
-        };
-        xhr.onerror = function (e) {
-          reject(new TypeError("Network request failed"));
-        };
-        xhr.responseType = "blob";
-        xhr.open("GET", uri, true);
-        xhr.send(null);
-      });
-
-      const audioBase64 = await blobToBase64(blob);
-      // console.log(splittedAudio);
-      const splittedAudio = audioBase64.split(";")[1].split(",")[1];
-      // console.log(splittedAudio);
-      onSubmit(splittedAudio);
-      //   console.log("request ", blob);
-
-      //   const url = "http://192.168.12.118:8080/api/punjabi/sound/verify/gcp";
-      //   const result = await axios.post(url, {
-      //     encodedAudio: splittedAudio,
-      //   });
-      //   console.log(result.data);
+      const audioBase64 = await new File(recordingUri).base64();
+      onSubmit(audioBase64);
     } catch (e) {
       console.log(e);
     }
@@ -120,7 +95,7 @@ const CharacterAudio = ({ onSubmit }) => {
 
   return (
     <SafeAreaView style={styles.container}>
-      {recording ? (
+      {recorderState.isRecording ? (
         <Text style={styles.message}> Recording your sound !</Text>
       ) : null}
       {uploadError ? (
@@ -129,7 +104,7 @@ const CharacterAudio = ({ onSubmit }) => {
         </Text>
       ) : null}
       <Card cardStyle={styles.buttons}>
-        {recording ? (
+        {recorderState.isRecording ? (
           <IconButton
             icon={"stop"}
             color={GlobalStyles.colors.huskyGold}
@@ -179,7 +154,6 @@ const styles = StyleSheet.create({
     color: "red",
   },
   buttons: {
-    // flex: 1,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-around",

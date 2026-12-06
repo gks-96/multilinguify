@@ -1,9 +1,8 @@
-// import { StatusBar } from "expo-status-bar";
-// import { Text, View } from "react-native";
+import "react-native-gesture-handler";
 
-// import "react-native-gesture-handler";
 import { NavigationContainer } from "@react-navigation/native";
 import { createStackNavigator } from "@react-navigation/stack";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Authentication from "./screens/AuthenticationScreen";
 import { GlobalStyles } from "./constants/colors";
 import { StatusBar } from "react-native";
@@ -18,7 +17,7 @@ const Stack = createStackNavigator();
 
 export default function App() {
   return (
-    <>
+    <GestureHandlerRootView style={{ flex: 1 }}>
       <AuthContextProvider>
         <LanguageContextProvider>
           <NavigationContainer>
@@ -82,6 +81,6 @@ export default function App() {
           <StatusBar barStyle={"light-content"} />
         </LanguageContextProvider>
       </AuthContextProvider>
-    </>
+    </GestureHandlerRootView>
   );
 }
