@@ -7,6 +7,7 @@ import {
 import CharacterDetailPanel from "../components/characterdetails/CharacterDetailPanel";
 import CharacterWrite from "../components/characterdetails/CharacterWrite";
 import { StyleSheet, Text, View } from "react-native";
+import { spokenAttempt } from "../constants/character";
 import { validateAudio, validateWrite } from "../util/http";
 import LoadingOverlay from "../components/ui/LoadingOverlay";
 import Banner from "../components/ui/Banner";
@@ -61,13 +62,25 @@ function CharacterDetailScreen() {
     }, 5000);
   }
 
-  async function audioSubmitHandler(encodedAudio) {
+  async function audioSubmitHandler(audio) {
     setIsSubmitting(true);
+    const selected = languageCtx.courseDetails.selectedCharacter;
+    const spoken = spokenAttempt(
+      languageCtx.courseDetails.course,
+      selected?.char
+    );
 
     try {
       const response = await validateAudio(
-        encodedAudio,
-        languageCtx.courseDetails.course
+        audio.encodedAudio,
+        languageCtx.courseDetails.course,
+        {
+          expectedCharacter: selected?.char,
+          spokenForms: spoken.accepted,
+          audioEncoding: audio.audioEncoding,
+          sampleRateHertz: audio.sampleRateHertz,
+          audioChannelCount: audio.audioChannelCount,
+        }
       );
       console.log("reosibse", response);
       setSubmissionResponse(response);
@@ -113,7 +126,15 @@ function CharacterDetailScreen() {
 
         {languageCtx.courseDetails.methodology ===
           SUPPORTEDMETHODLOGIES.AUDIO && (
-          <CharacterAudio onSubmit={audioSubmitHandler} />
+          <CharacterAudio
+            onSubmit={audioSubmitHandler}
+            say={
+              spokenAttempt(
+                languageCtx.courseDetails.course,
+                languageCtx.courseDetails.selectedCharacter?.char
+              ).say
+            }
+          />
         )}
       </View>
     </>
