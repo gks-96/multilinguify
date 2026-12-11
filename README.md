@@ -8,8 +8,6 @@ The app is one Expo project. The same screens run on iOS, Android, and the web. 
 
 Open [https://multilinguify-web-tkbdrbegdq-uc.a.run.app](https://multilinguify-web-tkbdrbegdq-uc.a.run.app) in Chrome.
 
-Sign in with `rds` / `rds`, `aman` / `aman`, or `admin` / `admin`. That check happens in the app. It is not a server account.
-
 ## Screens
 
 | Sign in | Choose a language and a mode |
