@@ -3,7 +3,7 @@
     "name": "multilinguify",
     "slug": "multilinguify",
     "description": "An application to practice speaking and writing different languages with real-time feedback.",
-    "version": "1.0.0",
+    "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
