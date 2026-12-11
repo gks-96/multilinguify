@@ -11,24 +11,32 @@ export const AuthContext = createContext({
   resetState: () => {},
 });
 
+const accounts = [
+  { userName: "rds", password: "rds" },
+  { userName: "aman", password: "aman" },
+  { userName: "admin", password: "admin" },
+];
+
 function AuthContextProvider({ children }) {
   const [authState, setAuthState] = useState(defaultState);
 
   function validateCredentials(userDetails) {
-    const { userName, password } = userDetails;
-    if (
-      userName.toLowerCase() === "admin" &&
-      password.toLowerCase() === "admin"
-    ) {
-      setAuthState((currentState) => {
-        return {
-          ...currentState,
-          isAuthenticated: true,
-          userDetails: { ...userDetails },
-        };
-      });
+    const userName = userDetails.userName.trim().toLowerCase();
+    const password = userDetails.password.toLowerCase();
+    const match = accounts.some(
+      (account) =>
+        account.userName === userName && account.password === password
+    );
+    if (!match) {
       return;
     }
+    setAuthState((currentState) => {
+      return {
+        ...currentState,
+        isAuthenticated: true,
+        userDetails: { ...userDetails, userName },
+      };
+    });
   }
 
   function resetState() {
