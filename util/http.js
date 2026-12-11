@@ -15,6 +15,7 @@ export async function validateWrite(encodedImage, selectedLang, details = {}) {
     let response = await axios.post(url, {
       drawnImage: encodedImage,
       expectedCharacter: details.expectedCharacter,
+      writer: details.writer,
     });
 
     if (response.status === 200) {

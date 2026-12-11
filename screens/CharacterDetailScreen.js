@@ -3,6 +3,7 @@ import {
   LanguageContext,
   SUPPORTEDMETHODLOGIES,
 } from "../store/language-context";
+import { AuthContext } from "../store/auth-context";
 
 import CharacterDetailPanel from "../components/characterdetails/CharacterDetailPanel";
 import CharacterWrite from "../components/characterdetails/CharacterWrite";
@@ -19,6 +20,7 @@ function CharacterDetailScreen() {
   const [submissionResponse, setSubmissionResponse] = useState("");
   const ref = useRef();
   const languageCtx = useContext(LanguageContext);
+  const authCtx = useContext(AuthContext);
 
   useEffect(() => {
     ref.current?.resetCanvas();
@@ -44,7 +46,10 @@ function CharacterDetailScreen() {
       const response = await validateWrite(
         encodedImage,
         languageCtx.courseDetails.course,
-        { expectedCharacter: selected?.char }
+        {
+          expectedCharacter: selected?.char,
+          writer: authCtx.authState.userDetails?.userName,
+        }
       );
       console.log("response :", response);
       setSubmissionResponse(response);
