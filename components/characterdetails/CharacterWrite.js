@@ -1,5 +1,5 @@
 import React, { forwardRef, useImperativeHandle, useMemo, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { Canvas, Path, useCanvasRef } from "@shopify/react-native-skia";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -10,8 +10,9 @@ import IconButton from "../ui/IconButton";
 
 const STROKE_WIDTH = 16;
 
-function CharacterWrite({ onSubmit }, ref) {
+function CharacterWrite({ character, onSubmit }, ref) {
   const [hasDrawn, setHasDrawn] = useState(true);
+  const [trace, setTrace] = useState(false);
   const [strokes, setStrokes] = useState([]);
   const [live, setLive] = useState("");
   const liveRef = useRef("");
@@ -71,17 +72,40 @@ function CharacterWrite({ onSubmit }, ref) {
       ?.makeImageSnapshot()
       ?.encodeToBase64();
     if (encodedImage) {
-      onSubmit(encodedImage);
+      onSubmit(encodedImage, trace ? "trace" : "freehand");
     }
   }
 
   return (
     <SafeAreaView style={styles.container}>
+      <View style={styles.modes}>
+        <Pressable
+          style={[styles.mode, !trace && styles.modeOn]}
+          onPress={() => setTrace(false)}
+          accessibilityRole="button"
+          accessibilityState={{ selected: !trace }}
+        >
+          <Text style={[styles.modeLabel, !trace && styles.modeLabelOn]}>Freehand</Text>
+        </Pressable>
+        <Pressable
+          style={[styles.mode, trace && styles.modeOn]}
+          onPress={() => setTrace(true)}
+          accessibilityRole="button"
+          accessibilityState={{ selected: trace }}
+        >
+          <Text style={[styles.modeLabel, trace && styles.modeLabelOn]}>Trace</Text>
+        </Pressable>
+      </View>
       {!hasDrawn && (
         <Text style={styles.errorText}>Please Draw Before Submitting!</Text>
       )}
       <GestureDetector gesture={pan}>
         <View style={styles.canvas}>
+          {trace && character ? (
+            <View pointerEvents="none" style={styles.ghostWrap}>
+              <Text style={styles.ghost}>{character}</Text>
+            </View>
+          ) : null}
           <Canvas ref={canvasRef} style={StyleSheet.absoluteFill}>
             {strokes.map((path, index) => (
               <Path
@@ -157,5 +181,43 @@ const styles = StyleSheet.create({
   },
   canvas: {
     flex: 1,
+    overflow: "hidden",
+  },
+  modes: {
+    flexDirection: "row",
+    marginHorizontal: 8,
+    marginTop: 8,
+    borderWidth: 2,
+    borderColor: GlobalStyles.colors.huskyPurple,
+    borderRadius: 20,
+    overflow: "hidden",
+  },
+  mode: {
+    flex: 1,
+    paddingVertical: 8,
+    alignItems: "center",
+    backgroundColor: "white",
+  },
+  modeOn: {
+    backgroundColor: GlobalStyles.colors.huskyPurple,
+  },
+  modeLabel: {
+    color: GlobalStyles.colors.huskyPurple,
+    fontWeight: "700",
+    fontSize: 15,
+  },
+  modeLabelOn: {
+    color: "white",
+  },
+  // The guide sits behind the Skia canvas. Send photographs only that canvas.
+  ghostWrap: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  ghost: {
+    fontSize: 180,
+    color: "rgba(50, 0, 110, 0.18)",
+    textAlign: "center",
   },
 });

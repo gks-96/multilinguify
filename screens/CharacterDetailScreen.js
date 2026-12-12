@@ -38,7 +38,7 @@ function CharacterDetailScreen() {
     languageCtx.updateNextChar(languageCtx.courseDetails.selectedCharacter);
   }
 
-  async function submitHandler(encodedImage) {
+  async function submitHandler(encodedImage, mode) {
     setIsSubmitting(true);
 
     try {
@@ -49,6 +49,7 @@ function CharacterDetailScreen() {
         {
           expectedCharacter: selected?.char,
           writer: authCtx.authState.userDetails?.userName,
+          mode,
         }
       );
       console.log("response :", response);
@@ -125,9 +126,9 @@ function CharacterDetailScreen() {
         {languageCtx.courseDetails.methodology ===
           SUPPORTEDMETHODLOGIES.WRITE && (
           <CharacterWrite
+            character={languageCtx.courseDetails.selectedCharacter?.char}
             onSubmit={submitHandler}
             ref={ref}
-            // srbmissionResponse={submissionResponse}
           />
         )}
 
