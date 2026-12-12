@@ -1,8 +1,9 @@
 import { StyleSheet, Text, View } from "react-native";
 import IconButton from "../ui/IconButton";
 import { GlobalStyles } from "../../constants/colors";
+import StrokeCanvas from "./StrokeCanvas";
 
-function CharacterDetailPanel({ onNextPress, onPrevPress, char }) {
+function CharacterDetailPanel({ onNextPress, onPrevPress, char, lesson }) {
   return (
     <View style={styles.container}>
       <View style={styles.left}>
@@ -12,8 +13,14 @@ function CharacterDetailPanel({ onNextPress, onPrevPress, char }) {
           color={GlobalStyles.colors.huskyPurple}
         ></IconButton>
       </View>
-      <View style={styles.main}>
-        <Text style={styles.text}>{char}</Text>
+      <View style={[styles.main, lesson ? styles.mainPlay : null]}>
+        {lesson ? (
+          <View style={styles.playHost}>
+            <StrokeCanvas lesson={lesson} />
+          </View>
+        ) : (
+          <Text style={styles.text}>{char}</Text>
+        )}
       </View>
       <View style={styles.right}>
         <IconButton
@@ -50,7 +57,13 @@ const styles = StyleSheet.create({
   main: {
     flex: 3,
     alignItems: "stretch",
-    // backgroundColor: "purple",
+  },
+  mainPlay: {
+    alignSelf: "stretch",
+    overflow: "hidden",
+  },
+  playHost: {
+    flex: 1,
   },
   text: {
     fontSize: 200,

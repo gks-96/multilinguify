@@ -7,6 +7,7 @@ import { AuthContext } from "../store/auth-context";
 
 import CharacterDetailPanel from "../components/characterdetails/CharacterDetailPanel";
 import CharacterWrite from "../components/characterdetails/CharacterWrite";
+import { useStrokeLesson } from "../components/characterdetails/useStrokeLesson";
 import { StyleSheet, Text, View } from "react-native";
 import { spokenAttempt } from "../constants/character";
 import { validateAudio, validateWrite } from "../util/http";
@@ -18,9 +19,17 @@ function CharacterDetailScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSubmissionResponse, setShowSubmissionResponse] = useState(false);
   const [submissionResponse, setSubmissionResponse] = useState("");
+  const [writeMode, setWriteMode] = useState("freehand");
   const ref = useRef();
   const languageCtx = useContext(LanguageContext);
   const authCtx = useContext(AuthContext);
+  const selectedCharacter = languageCtx.courseDetails.selectedCharacter;
+  const writing =
+    languageCtx.courseDetails.methodology === SUPPORTEDMETHODLOGIES.WRITE;
+  const lesson = useStrokeLesson(
+    selectedCharacter?.char,
+    writing && writeMode === "strokes"
+  );
 
   useEffect(() => {
     ref.current?.resetCanvas();
@@ -110,7 +119,8 @@ function CharacterDetailScreen() {
     <>
       <View style={styles.detailContainer}>
         <CharacterDetailPanel
-          char={languageCtx.courseDetails.selectedCharacter.char}
+          char={selectedCharacter.char}
+          lesson={writing && writeMode === "strokes" ? lesson : null}
           onNextPress={nextHandler}
           onPrevPress={prevHandler}
         />
@@ -126,8 +136,10 @@ function CharacterDetailScreen() {
         {languageCtx.courseDetails.methodology ===
           SUPPORTEDMETHODLOGIES.WRITE && (
           <CharacterWrite
-            character={languageCtx.courseDetails.selectedCharacter?.char}
+            character={selectedCharacter?.char}
             onSubmit={submitHandler}
+            mode={writeMode}
+            onModeChange={setWriteMode}
             ref={ref}
           />
         )}
