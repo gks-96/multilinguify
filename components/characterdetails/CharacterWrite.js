@@ -15,8 +15,16 @@ function CharacterWrite({ character, onSubmit }, ref) {
   const [trace, setTrace] = useState(false);
   const [strokes, setStrokes] = useState([]);
   const [live, setLive] = useState("");
+  const [guideSize, setGuideSize] = useState(260);
   const liveRef = useRef("");
   const canvasRef = useCanvasRef();
+
+  function onCanvasLayout(event) {
+    const next = Math.round(event.nativeEvent.layout.height * 0.92);
+    if (next > 0) {
+      setGuideSize((current) => (current === next ? current : next));
+    }
+  }
 
   function clearCanvas() {
     setHasDrawn(true);
@@ -100,10 +108,12 @@ function CharacterWrite({ character, onSubmit }, ref) {
         <Text style={styles.errorText}>Please Draw Before Submitting!</Text>
       )}
       <GestureDetector gesture={pan}>
-        <View style={styles.canvas}>
+        <View style={styles.canvas} onLayout={onCanvasLayout}>
           {trace && character ? (
             <View pointerEvents="none" style={styles.ghostWrap}>
-              <Text style={styles.ghost}>{character}</Text>
+              <Text style={[styles.ghost, { fontSize: guideSize, lineHeight: guideSize }]}>
+                {character}
+              </Text>
             </View>
           ) : null}
           <Canvas ref={canvasRef} style={StyleSheet.absoluteFill}>
@@ -216,8 +226,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   ghost: {
-    fontSize: 180,
     color: "rgba(50, 0, 110, 0.18)",
     textAlign: "center",
+    includeFontPadding: false,
   },
 });
