@@ -5,19 +5,45 @@ import { Canvas, Path, useCanvasRef } from "@shopify/react-native-skia";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { GlobalStyles } from "../../constants/colors";
+import { letterOutline, strokeGuide } from "../../constants/punjabi-strokes";
 import Card from "../ui/Card";
 import IconButton from "../ui/IconButton";
+import StrokeCanvas from "./StrokeCanvas";
 
 const STROKE_WIDTH = 16;
+const MODES = [
+  { id: "freehand", label: "Freehand" },
+  { id: "trace", label: "Trace" },
+  { id: "strokes", label: "Strokes" },
+];
 
-function CharacterWrite({ character, onSubmit }, ref) {
+function CharacterWrite({ character, onSubmit, mode, onModeChange }, ref) {
   const [hasDrawn, setHasDrawn] = useState(true);
-  const [trace, setTrace] = useState(false);
+  const [internalMode, setInternalMode] = useState("freehand");
   const [strokes, setStrokes] = useState([]);
   const [live, setLive] = useState("");
   const [guideSize, setGuideSize] = useState(260);
   const liveRef = useRef("");
   const canvasRef = useCanvasRef();
+  const writeMode = mode ?? internalMode;
+  const writeModeRef = useRef(writeMode);
+  writeModeRef.current = writeMode;
+  const guideStrokes = writeMode === "strokes" ? strokeGuide(character) : null;
+  const guideKey = `${character ?? ""}:${writeMode}`;
+  const [guideSeen, setGuideSeen] = useState(guideKey);
+  const [guideStep, setGuideStep] = useState(0);
+  if (guideSeen !== guideKey) {
+    setGuideSeen(guideKey);
+    setGuideStep(0);
+  }
+
+  function selectMode(next) {
+    if (onModeChange) {
+      onModeChange(next);
+    } else {
+      setInternalMode(next);
+    }
+  }
 
   function onCanvasLayout(event) {
     const { width, height } = event.nativeEvent.layout;
@@ -32,6 +58,7 @@ function CharacterWrite({ character, onSubmit }, ref) {
     liveRef.current = "";
     setLive("");
     setStrokes([]);
+    setGuideStep(0);
   }
 
   useImperativeHandle(ref, () => ({
@@ -56,6 +83,9 @@ function CharacterWrite({ character, onSubmit }, ref) {
           if (liveRef.current) {
             const finished = liveRef.current;
             setStrokes((previous) => [...previous, finished]);
+            if (writeModeRef.current === "strokes") {
+              setGuideStep((step) => step + 1);
+            }
           }
           liveRef.current = "";
           setLive("");
@@ -69,6 +99,9 @@ function CharacterWrite({ character, onSubmit }, ref) {
     liveRef.current = "";
     setLive("");
     setStrokes((previous) => previous.slice(0, -1));
+    if (writeMode === "strokes") {
+      setGuideStep((step) => Math.max(0, step - 1));
+    }
   }
 
   function submitHandler() {
@@ -81,38 +114,55 @@ function CharacterWrite({ character, onSubmit }, ref) {
       ?.makeImageSnapshot()
       ?.encodeToBase64();
     if (encodedImage) {
-      onSubmit(encodedImage, trace ? "trace" : "freehand");
+      onSubmit(encodedImage, writeMode);
     }
   }
+
+  const showLetter = writeMode === "trace" && character;
+  const guideLesson =
+    guideStrokes && guideStrokes.length > 0
+      ? {
+          strokes: guideStrokes,
+          outline: letterOutline(character),
+          index: 0,
+          progress: 0,
+          resting: false,
+        }
+      : null;
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.modes}>
-        <Pressable
-          style={[styles.mode, !trace && styles.modeOn]}
-          onPress={() => setTrace(false)}
-          accessibilityRole="button"
-          accessibilityState={{ selected: !trace }}
-        >
-          <Text style={[styles.modeLabel, !trace && styles.modeLabelOn]}>Freehand</Text>
-        </Pressable>
-        <Pressable
-          style={[styles.mode, trace && styles.modeOn]}
-          onPress={() => setTrace(true)}
-          accessibilityRole="button"
-          accessibilityState={{ selected: trace }}
-        >
-          <Text style={[styles.modeLabel, trace && styles.modeLabelOn]}>Trace</Text>
-        </Pressable>
+        {MODES.map((item) => {
+          const selected = writeMode === item.id;
+          return (
+            <Pressable
+              key={item.id}
+              style={[styles.mode, selected && styles.modeOn]}
+              onPress={() => selectMode(item.id)}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+            >
+              <Text style={[styles.modeLabel, selected && styles.modeLabelOn]}>
+                {item.label}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
       {!hasDrawn && (
         <Text style={styles.errorText}>Please Draw Before Submitting!</Text>
       )}
       <GestureDetector gesture={pan}>
         <View style={styles.canvas} onLayout={onCanvasLayout}>
-          {trace && character ? (
+          {guideLesson ? (
+            <StrokeCanvas lesson={guideLesson} step={guideStep} />
+          ) : null}
+          {showLetter ? (
             <View pointerEvents="none" style={styles.ghostWrap}>
-              <Text style={[styles.ghost, { fontSize: guideSize }]}>{character}</Text>
+              <Text style={[styles.ghost, { fontSize: guideSize }]}>
+                {character}
+              </Text>
             </View>
           ) : null}
           <Canvas ref={canvasRef} style={StyleSheet.absoluteFill}>
@@ -213,12 +263,12 @@ const styles = StyleSheet.create({
   modeLabel: {
     color: GlobalStyles.colors.huskyPurple,
     fontWeight: "700",
-    fontSize: 15,
+    fontSize: 13,
   },
   modeLabelOn: {
     color: "white",
   },
-  // The guide sits behind the Skia canvas. Send photographs only that canvas.
+  // The trace letter sits outside the ink canvas, so Send does not photograph it.
   ghostWrap: {
     ...StyleSheet.absoluteFillObject,
     alignItems: "center",
