@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 import Card from "./Card";
 import IconButton from "./IconButton";
 
-const PASS_AT = 30;
+const PASS_AT = 20;
 
 function Banner({ bannerResponse }) {
   if (!bannerResponse) {
