@@ -20,7 +20,8 @@ function CharacterWrite({ character, onSubmit }, ref) {
   const canvasRef = useCanvasRef();
 
   function onCanvasLayout(event) {
-    const next = Math.round(event.nativeEvent.layout.height * 0.92);
+    const { width, height } = event.nativeEvent.layout;
+    const next = Math.round(Math.min(width, height) * 0.78);
     if (next > 0) {
       setGuideSize((current) => (current === next ? current : next));
     }
@@ -111,9 +112,7 @@ function CharacterWrite({ character, onSubmit }, ref) {
         <View style={styles.canvas} onLayout={onCanvasLayout}>
           {trace && character ? (
             <View pointerEvents="none" style={styles.ghostWrap}>
-              <Text style={[styles.ghost, { fontSize: guideSize, lineHeight: guideSize }]}>
-                {character}
-              </Text>
+              <Text style={[styles.ghost, { fontSize: guideSize }]}>{character}</Text>
             </View>
           ) : null}
           <Canvas ref={canvasRef} style={StyleSheet.absoluteFill}>
