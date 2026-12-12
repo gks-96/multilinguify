@@ -15,6 +15,7 @@ const accounts = [
   { userName: "rds", password: "rds" },
   { userName: "aman", password: "aman" },
   { userName: "admin", password: "admin" },
+  { userName: "user", password: "user" },
 ];
 
 function AuthContextProvider({ children }) {
