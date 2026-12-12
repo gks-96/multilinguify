@@ -16,6 +16,7 @@ export async function validateWrite(encodedImage, selectedLang, details = {}) {
       drawnImage: encodedImage,
       expectedCharacter: details.expectedCharacter,
       writer: details.writer,
+      mode: details.mode,
     });
 
     if (response.status === 200) {
